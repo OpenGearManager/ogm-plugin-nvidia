@@ -1,0 +1,55 @@
+[package]
+name = "ogm-plugin-nvidia"
+description = "NVIDIA GPU monitoring, tuning and fan control via NVML for OpenGearManager"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+authors = ["OpenGearManager contributors"]
+repository = "https://github.com/OpenGearManager/ogm-plugin-nvidia"
+publish = false
+
+# A loadable plugin library (cdylib) and a Rust library for the tests.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+nvml-wrapper = "0.13"
+ogm-capabilities = { git = "https://github.com/OpenGearManager/ogm-sdk", tag = "v0.1.0", version = "0.1.0" }
+ogm-plugin-api = { git = "https://github.com/OpenGearManager/ogm-sdk", tag = "v0.1.0", version = "0.1.0" }
+# `proxy`: the library forwards to `ogm-nvidia-helper` when it runs.
+ogm-plugin-sdk = { git = "https://github.com/OpenGearManager/ogm-sdk", tag = "v0.1.0", version = "0.1.0", features = ["proxy"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", default-features = false, features = ["rt", "time"] }
+tracing = "0.1"
+
+# Only for the `ogm-nvidia-helper` binary (Linux; Windows tunes from the service).
+[target.'cfg(target_os = "linux")'.dependencies]
+ogm-protocol = { git = "https://github.com/OpenGearManager/ogm-sdk", tag = "v0.1.0", version = "0.1.0", optional = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
+
+[features]
+# Builds `ogm-nvidia-helper`: serves this plugin as root on a Unix socket (Linux).
+helper = ["dep:ogm-protocol", "dep:tracing-subscriber", "tokio/net", "tokio/macros", "tokio/rt-multi-thread", "tokio/signal"]
+
+[[bin]]
+name = "ogm-nvidia-helper"
+required-features = ["helper"]
+
+[dev-dependencies]
+ogm-plugin-release = { git = "https://github.com/OpenGearManager/ogm-sdk", tag = "v0.1.0", version = "0.1.0" }
+tokio = { version = "1", default-features = false, features = ["rt", "macros", "test-util"] }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Keep debug builds small: line tables for our code, nothing for dependencies.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

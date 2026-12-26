@@ -1,0 +1,26 @@
+# What this plugin is and what its releases contain. Format: docs/RELEASES.md of ogm-sdk.
+# tests/release.rs compares it with the plugin's own manifest.
+id = "nvidia"
+name = "NVIDIA GPU"
+description = "NVIDIA GPU monitoring, tuning and fan control via NVML"
+usb_ids = []
+platforms = ["linux-x86_64", "windows-x86_64"]
+
+[[files]]
+bin = "ogm-nvidia-helper"
+features = ["helper"]
+platforms = ["linux-x86_64"]
+system_path = "/usr/lib/opengearmanager/ogm-nvidia-helper"
+description = "Tunes the GPU as root for the plugin"
+
+[[files]]
+path = "packaging/linux/ogm-nvidia-helper.service"
+platforms = ["linux-x86_64"]
+system_path = "/usr/lib/systemd/system/ogm-nvidia-helper.service"
+description = "Starts the helper"
+
+[[files]]
+path = "packaging/linux/ogm-nvidia-helper.socket"
+platforms = ["linux-x86_64"]
+system_path = "/usr/lib/systemd/system/ogm-nvidia-helper.socket"
+description = "Decides who may tune the GPU: members of `wheel`"

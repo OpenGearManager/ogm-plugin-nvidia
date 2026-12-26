@@ -1,0 +1,27 @@
+# NVIDIA helper: serves the NVIDIA plugin as root on the socket from
+# ogm-nvidia-helper.socket. Started on demand by the user daemon (ogmd).
+[Unit]
+Description=OpenGearManager NVIDIA helper (GPU tuning as root)
+Documentation=https://github.com/OpenGearManager/ogm-plugin-nvidia
+Requires=ogm-nvidia-helper.socket
+After=ogm-nvidia-helper.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/opengearmanager/ogm-nvidia-helper
+# Remembers the last confirmed tuning per GPU.
+StateDirectory=ogm-nvidia
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+
+[Install]
+Also=ogm-nvidia-helper.socket
